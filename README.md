@@ -40,8 +40,8 @@ Se aparecer "already installed", está pronto.
 **2. Baixe e instale o PhoneDeck:**
 
 ```bash
-git clone https://github.com/gdcardoso/phonedesk.git
-cd phonedesk
+git clone https://github.com/gdcardoso/phonedeck.git
+cd phonedeck
 ./scripts/install.sh
 ```
 
@@ -66,8 +66,8 @@ Feche e abra o PowerShell de novo depois de instalar.
 **2. Baixe e instale o PhoneDeck:**
 
 ```powershell
-git clone https://github.com/gdcardoso/phonedesk.git
-cd phonedesk
+git clone https://github.com/gdcardoso/phonedeck.git
+cd phonedeck
 powershell -ExecutionPolicy Bypass -File scripts\install.ps1
 ```
 
@@ -104,8 +104,8 @@ sudo pacman -S --needed git curl
 **2. Baixe e instale o PhoneDeck:**
 
 ```bash
-git clone https://github.com/gdcardoso/phonedesk.git
-cd phonedesk
+git clone https://github.com/gdcardoso/phonedeck.git
+cd phonedeck
 ./scripts/install.sh
 ```
 
