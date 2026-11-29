@@ -244,12 +244,14 @@ function renderMetrics(m) {
     $("#" + id).style.borderColor = level(v) || "";
   }
 }
-/* Ranking de processos: por CPU ou por memória (tocar no card Memória também alterna). */
+/* Ranking de processos: por CPU ou por memória (tocar no card CPU ou Memória também escolhe). */
 let procSort = store.get("pd_procsort") === "mem" ? "mem" : "cpu";
 let lastMetrics = null;
 function renderProcs(m) {
   lastMetrics = m;
   $$("#m-procs [data-sort]").forEach((b) => b.classList.toggle("on", b.dataset.sort === procSort));
+  $("#m-cpu").classList.toggle("sort-src", procSort === "cpu");
+  $("#m-mem").classList.toggle("sort-src", procSort === "mem");
   const byMem = procSort === "mem" && m.procs_mem;
   const list = byMem ? m.procs_mem : m.procs;
   const max = byMem ? m.mem.total : Math.max(100, ...list.map((p) => p.cpu));
@@ -266,7 +268,8 @@ function setProcSort(mode) {
   if (lastMetrics) renderProcs(lastMetrics);
 }
 $$("#m-procs [data-sort]").forEach((b) => b.addEventListener("click", () => setProcSort(b.dataset.sort)));
-$("#m-mem").addEventListener("click", () => setProcSort(procSort === "mem" ? "cpu" : "mem"));
+$("#m-cpu").addEventListener("click", () => setProcSort("cpu"));
+$("#m-mem").addEventListener("click", () => setProcSort("mem"));
 
 function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 

@@ -103,7 +103,9 @@ dd { font: 0.93rem var(--mono); text-align: right; white-space: nowrap; }
 .pseg { display: flex; background: var(--card-2); border-radius: 0.45rem; padding: 0.1rem; }
 .pseg button { font-size: 0.7rem; letter-spacing: .04em; text-transform: uppercase; color: var(--dim); padding: 0.15rem 0.45rem; border-radius: 0.35rem; }
 .pseg button.on { background: var(--line); color: var(--text); }
-#m-mem { cursor: pointer; }
+#m-cpu, #m-mem { cursor: pointer; }
+#m-cpu.sort-src { box-shadow: inset 0 -0.18rem 0 var(--cpu); }
+#m-mem.sort-src { box-shadow: inset 0 -0.18rem 0 var(--mem); }
 .procs ol { list-style: none; margin-top: 0.4rem; display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
 .procs li { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 0.55rem; padding: 0.38rem 0; border-bottom: 1px solid var(--line); flex: none; }
 .procs li:last-child { border: 0; }
