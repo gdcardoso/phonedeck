@@ -1,0 +1,22 @@
+[project]
+name = "phonedeck"
+version = "0.1.0"
+description = "Painel no celular para monitorar o computador, o consumo das IAs e abrir apps com um toque (macOS, Windows, Linux)."
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.32",
+    "websockets>=13",
+    "psutil>=6.1",
+    "qrcode>=8.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["phonedeck"]
+
+[project.scripts]
+phonedeck = "phonedeck.__main__:main"

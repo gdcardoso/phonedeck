@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0b0d11">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>PhoneDeck</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <nav class="rail">
+    <div class="clock" id="clock">--:--</div>
+    <button class="tab active" data-tab="sys" aria-label="Sistema">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+      <span>Mac</span>
+    </button>
+    <button class="tab" data-tab="ai" aria-label="IAs">
+      <svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.3L20 9l-4.4 3.8L17 19l-5-3-5 3 1.4-6.2L4 9l5.8-.7z"/></svg>
+      <span>IAs</span>
+    </button>
+    <button class="tab" data-tab="apps" aria-label="Apps">
+      <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>
+      <span>Apps</span>
+    </button>
+    <div class="spacer"></div>
+    <button class="tab fs-btn" id="fs-btn" aria-label="Tela cheia">
+      <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      <span>Tela cheia</span>
+    </button>
+    <div class="conn" id="conn" title="Conexão"></div>
+  </nav>
+
+  <main>
+    <!-- Sistema -->
+    <section class="view active" id="view-sys">
+      <div class="sys-grid">
+        <div class="card metric" id="m-cpu"><header>CPU</header><div class="big"><b>--</b><small>%</small></div><canvas></canvas><div class="cores"></div></div>
+        <div class="card metric" id="m-mem"><header>Memória</header><div class="big"><b>--</b><small>%</small></div><canvas></canvas><div class="sub"></div></div>
+        <div class="card metric" id="m-gpu"><header>GPU</header><div class="big"><b>--</b><small>%</small></div><canvas></canvas><div class="sub"></div></div>
+        <div class="card procs" id="m-procs"><header>Processos <span class="hint">CPU</span></header><ol></ol></div>
+        <div class="card metric" id="m-net"><header>Rede</header><div class="net"><div><i class="down">↓</i><b>--</b></div><div><i class="up">↑</i><b>--</b></div></div><canvas></canvas></div>
+        <div class="card metric" id="m-disk"><header>Disco</header><div class="big"><b>--</b><small>%</small></div><div class="bar"><i></i></div><div class="sub"></div></div>
+        <div class="card metric" id="m-misc"><header>Sistema</header><dl></dl></div>
+      </div>
+    </section>
+
+    <!-- IAs -->
+    <section class="view" id="view-ai">
+      <div class="ai-row" id="ai-row"><p class="empty">Aguardando dados…</p></div>
+    </section>
+
+    <!-- Apps -->
+    <section class="view" id="view-apps">
+      <div class="apps-grid" id="apps-grid"></div>
+    </section>
+  </main>
+
+  <div class="overlay" id="pair-overlay" hidden>
+    <div class="pair-box">
+      <h1>Parear com o Mac</h1>
+      <p>No Mac, abra <code>http://127.0.0.1:8765/pair</code> e escaneie o QR code com a câmera deste celular.</p>
+      <p class="muted">Celular e Mac precisam estar no mesmo Wi-Fi.</p>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

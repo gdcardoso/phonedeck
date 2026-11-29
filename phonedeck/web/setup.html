@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhoneDeck · Configuração</title>
+  <link rel="stylesheet" href="/static/setup.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>PhoneDeck</h1>
+      <p class="muted" id="host">Carregando…</p>
+    </div>
+    <div class="phones" id="phones"></div>
+  </header>
+
+  <main>
+    <section class="card" id="sec-pair">
+      <div class="sec-head">
+        <h2>Conectar o celular</h2>
+        <button class="btn ghost" id="reset-token">Gerar novo código</button>
+      </div>
+      <ol class="steps">
+        <li>Conecte o celular ao <b>mesmo Wi-Fi</b> deste computador.</li>
+        <li>Escaneie o QR code com a câmera do celular e abra o link no <b>Google Chrome</b>.</li>
+        <li>Toque em <b>Tela cheia</b> e deixe o celular deitado.</li>
+      </ol>
+      <div class="qrs" id="qrs"></div>
+    </section>
+
+    <section class="card" id="sec-ai">
+      <div class="sec-head">
+        <h2>IAs</h2>
+        <span class="save-state" id="ai-state"></span>
+      </div>
+      <p class="muted">Escolha quais contas aparecem no celular e se cada uma é de trabalho ou pessoal. O e-mail é detectado automaticamente; se não for, digite a conta.</p>
+      <div class="ai-list" id="ai-list"></div>
+
+      <details class="add-box" id="ai-add">
+        <summary>Adicionar conta manualmente</summary>
+        <p class="muted">Use quando a conta fica em uma pasta diferente da padrão (ex.: Claude com <code>CLAUDE_CONFIG_DIR</code>, Codex com <code>CODEX_HOME</code>).</p>
+        <form id="ai-add-form" class="add-grid">
+          <label>Tipo<select name="type" id="ai-add-type"></select></label>
+          <label>Pasta<input name="path" placeholder="~/.claude-trabalho" required></label>
+          <label>Nome no painel<input name="name" placeholder="Claude"></label>
+          <label>Conta (e-mail)<input name="account" placeholder="voce@empresa.com"></label>
+          <label>Grupo<select name="group"><option>Trabalho</option><option>Pessoal</option></select></label>
+          <button class="btn" type="submit">Adicionar</button>
+        </form>
+      </details>
+    </section>
+
+    <section class="card" id="sec-apps">
+      <div class="sec-head">
+        <h2>Apps</h2>
+        <span class="save-state" id="apps-state"></span>
+      </div>
+      <p class="muted">Botões que abrem apps neste computador. Reordene com as setas. Argumentos são opcionais (ex.: <code>--incognito</code> no Chrome).</p>
+      <div class="app-list" id="app-list"></div>
+      <div class="app-add">
+        <input id="app-search" placeholder="Adicionar app: digite o nome (ex.: Slack, Figma…)" autocomplete="off">
+        <div class="app-results" id="app-results" hidden></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="/static/setup.js"></script>
+</body>
+</html>
