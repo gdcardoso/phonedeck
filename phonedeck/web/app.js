@@ -238,15 +238,36 @@ function renderMetrics(m) {
   }
   $("#m-misc dl").innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
 
-  const maxCpu = Math.max(100, ...m.procs.map((p) => p.cpu));
-  $("#m-procs ol").innerHTML = m.procs.map((p) =>
-    `<li><span class="pn">${esc(p.name)}</span><span class="pc">${p.cpu.toFixed(0)}%</span>` +
-    `<span class="pm"><i style="width:${(p.cpu / maxCpu) * 100}%"></i></span></li>`).join("");
+  renderProcs(m);
 
   for (const [id, v] of [["m-cpu", m.cpu.total], ["m-mem", m.mem.percent]]) {
     $("#" + id).style.borderColor = level(v) || "";
   }
 }
+/* Ranking de processos: por CPU ou por memória (tocar no card Memória também alterna). */
+let procSort = store.get("pd_procsort") === "mem" ? "mem" : "cpu";
+let lastMetrics = null;
+function renderProcs(m) {
+  lastMetrics = m;
+  $$("#m-procs [data-sort]").forEach((b) => b.classList.toggle("on", b.dataset.sort === procSort));
+  const byMem = procSort === "mem" && m.procs_mem;
+  const list = byMem ? m.procs_mem : m.procs;
+  const max = byMem ? m.mem.total : Math.max(100, ...list.map((p) => p.cpu));
+  $("#m-procs ol").innerHTML = list.map((p) => {
+    const v = byMem ? p.mem : p.cpu;
+    const label = byMem ? fmtBytes(p.mem) : p.cpu.toFixed(0) + "%";
+    return `<li><span class="pn">${esc(p.name)}</span><span class="pc">${label}</span>` +
+      `<span class="pm"><i style="width:${Math.min(100, (v / max) * 100)}%;${byMem ? "background:var(--mem)" : ""}"></i></span></li>`;
+  }).join("");
+}
+function setProcSort(mode) {
+  procSort = mode;
+  store.set("pd_procsort", mode);
+  if (lastMetrics) renderProcs(lastMetrics);
+}
+$$("#m-procs [data-sort]").forEach((b) => b.addEventListener("click", () => setProcSort(b.dataset.sort)));
+$("#m-mem").addEventListener("click", () => setProcSort(procSort === "mem" ? "cpu" : "mem"));
+
 function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
 /* ---------- Render: IAs ---------- */

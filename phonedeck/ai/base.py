@@ -38,6 +38,8 @@ class JsonlTail:
     def __init__(self) -> None:
         self.offsets: dict[str, int] = {}
 
+    CHUNK = 1 << 20  # lê em blocos de 1 MB: os logs podem ter centenas de MB
+
     def read_new(self, path: Path, must_contain: tuple[bytes, ...] = ()) -> Iterator[dict]:
         key = str(path)
         try:
@@ -52,18 +54,25 @@ class JsonlTail:
             return
         with open(key, "rb") as f:
             f.seek(off)
-            data = f.read(size - off)
-        end = data.rfind(b"\n")
-        if end == -1:
-            return
-        self.offsets[key] = off + end + 1
-        for line in data[:end].split(b"\n"):
-            if must_contain and not any(s in line for s in must_contain):
-                continue
-            try:
-                yield json.loads(line)
-            except ValueError:
-                continue
+            pos, buf = off, b""
+            while pos < size:
+                chunk = f.read(min(self.CHUNK, size - pos))
+                if not chunk:
+                    break
+                pos += len(chunk)
+                buf += chunk
+                end = buf.rfind(b"\n")
+                if end == -1:
+                    continue  # linha maior que o bloco: continua juntando
+                lines, buf = buf[:end], buf[end + 1:]
+                self.offsets[key] = pos - len(buf)
+                for line in lines.split(b"\n"):
+                    if must_contain and not any(s in line for s in must_contain):
+                        continue
+                    try:
+                        yield json.loads(line)
+                    except ValueError:
+                        continue
 
 
 def parse_ts(value) -> float | None:

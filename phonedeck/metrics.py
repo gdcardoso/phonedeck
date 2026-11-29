@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import sys
 import time
 from collections import defaultdict
@@ -9,6 +10,15 @@ from collections import defaultdict
 import psutil
 
 from .platforms import current as platform
+
+
+_HELPER = re.compile(r"\s+Helper\b.*$")  # "Google Chrome Helper (Renderer)" -> "Google Chrome"
+
+
+def app_name(proc_name: str) -> str:
+    """Junta os processos auxiliares ao app principal (Chrome, Cursor, Slack, VS Code...)."""
+    base = _HELPER.sub("", proc_name).strip()
+    return base or proc_name
 
 
 class Metrics:
@@ -20,7 +30,7 @@ class Metrics:
         self._boot = psutil.boot_time()
         list(psutil.process_iter(["cpu_percent"]))  # inicializa a medição por processo
 
-    def _top_processes(self, limit: int = 7) -> list[dict]:
+    def _top_processes(self, limit: int = 8) -> tuple[list[dict], list[dict]]:
         cpu: dict[str, float] = defaultdict(float)
         mem: dict[str, int] = defaultdict(int)
         for p in psutil.process_iter(["name", "cpu_percent", "memory_info"]):
@@ -28,12 +38,18 @@ class Metrics:
             name = info.get("name") or "?"
             if sys.platform == "win32" and name.lower().endswith(".exe"):
                 name = name[:-4]
+            name = app_name(name)
             cpu[name] += info.get("cpu_percent") or 0.0
             mi = info.get("memory_info")
             if mi is not None:
                 mem[name] += mi.rss
-        top = sorted(cpu, key=cpu.get, reverse=True)[:limit]
-        return [{"name": n, "cpu": round(cpu[n], 1), "mem": mem[n]} for n in top]
+        # Processos com o mesmo nome (ex.: os vários "Google Chrome Helper") são somados.
+        def row(n: str) -> dict:
+            return {"name": n, "cpu": round(cpu[n], 1), "mem": mem[n]}
+
+        by_cpu = [row(n) for n in sorted(cpu, key=cpu.get, reverse=True)[:limit]]
+        by_mem = [row(n) for n in sorted(mem, key=mem.get, reverse=True)[:limit]]
+        return by_cpu, by_mem
 
     def sample(self) -> dict:
         now = time.monotonic()
@@ -67,6 +83,7 @@ class Metrics:
             battery = {"percent": round(bat.percent), "plugged": bool(bat.power_plugged), "secs_left": secs}
 
         gpu, gpu_name = platform.gpu()
+        procs_cpu, procs_mem = self._top_processes()
         return {
             "t": time.time(),
             "cpu": {"total": round(sum(cores) / len(cores), 1), "cores": [round(c) for c in cores]},
@@ -78,5 +95,6 @@ class Metrics:
             "battery": battery,
             "load": [round(x, 2) for x in psutil.getloadavg()],
             "uptime": time.time() - self._boot,
-            "procs": self._top_processes(),
+            "procs": procs_cpu,
+            "procs_mem": procs_mem,
         }
