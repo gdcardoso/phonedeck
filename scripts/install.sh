@@ -14,6 +14,8 @@ UNIT="$UNIT_DIR/phonedeck.service"
 say() { printf '\n  %s\n' "$*"; }
 
 if [[ "${1:-}" == "--uninstall" ]]; then
+  # devolve a status line original das contas Claude com limites ativados
+  [[ -x "$DIR/.venv/bin/python" ]] && "$DIR/.venv/bin/python" -m phonedeck.statusline --disable-all || true
   if [[ "$OS" == "Darwin" ]]; then
     launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
     rm -f "$PLIST"

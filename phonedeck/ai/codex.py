@@ -88,4 +88,5 @@ class CodexProvider(Provider):
             "sessions_active": self.sessions_active,
             "limits": limits,
             "limits_ts": self.rate_limits_ts or None,
+            "limits_enabled": True,
         }

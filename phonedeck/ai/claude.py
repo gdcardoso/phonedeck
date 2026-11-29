@@ -6,6 +6,7 @@ import json
 import time
 from pathlib import Path
 
+from .. import statusline
 from .base import KEEP_DAYS, Provider, UsageEvent, parse_ts, recent_files
 
 
@@ -61,4 +62,23 @@ class ClaudeProvider(Provider):
         return None
 
     def extra(self) -> dict:
-        return {"sessions_active": self.sessions_active}
+        # Limites (5h / 7 dias) gravados pela status line do PhoneDeck, se ativada nesta conta.
+        enabled = statusline.is_enabled(self.path)
+        limits = []
+        data = statusline.read_limits(self.path) if enabled else None
+        rl = (data or {}).get("rate_limits") or {}
+        now = time.time()
+        for key, label in (("five_hour", "5h"), ("seven_day", "semana")):
+            w = rl.get(key)
+            if not isinstance(w, dict) or w.get("used_percentage") is None:
+                continue
+            resets = w.get("resets_at")
+            if isinstance(resets, (int, float)) and resets < now:
+                continue  # janela já renovou: o número antigo não vale mais
+            limits.append({"label": label, "percent": float(w["used_percentage"]), "resets_at": resets})
+        return {
+            "sessions_active": self.sessions_active,
+            "limits": limits,
+            "limits_ts": (data or {}).get("ts"),
+            "limits_enabled": enabled,
+        }

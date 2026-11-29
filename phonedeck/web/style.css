@@ -139,7 +139,8 @@ dd { font: 0.93rem var(--mono); text-align: right; white-space: nowrap; }
 .ai-chart .col.today i { opacity: 1; }
 .ai-chart .col span { font-size: 0.7rem; color: var(--dim); }
 .limits { display: flex; flex-direction: column; margin-top: 0.55rem; }
-.limit { display: grid; grid-template-columns: 3.6rem 1fr 2.9rem; align-items: center; gap: 0.55rem; font-size: 0.78rem; color: var(--muted); }
+.limit { display: grid; grid-template-columns: 3.4rem 1fr 2.6rem 3.2rem; align-items: center; gap: 0.5rem; font-size: 0.78rem; color: var(--muted); }
+.limit em { font: 0.72rem var(--mono); font-style: normal; color: var(--dim); text-align: right; white-space: nowrap; }
 .limit .bar { margin: 0; height: 0.42rem; }
 .limit .bar i { background: var(--accent); }
 .limit b { font: 600 0.78rem var(--mono); text-align: right; color: var(--text); }

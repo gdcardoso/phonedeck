@@ -14,6 +14,8 @@ function Stop-Agent {
 }
 
 if ($Uninstall) {
+  $PyU = Join-Path $Dir '.venv\Scripts\python.exe'
+  if (Test-Path $PyU) { & $PyU -m phonedeck.statusline --disable-all }  # devolve a status line original do Claude
   Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue
   Stop-Agent
   Write-Host "`n  PhoneDeck removido do inicio automatico. Configuracoes continuam em $env:APPDATA\PhoneDeck.`n"

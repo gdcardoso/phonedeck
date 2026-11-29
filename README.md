@@ -142,6 +142,13 @@ As contas instaladas aparecem sozinhas, com o e-mail de cada uma. Para cada cont
 - a **conta**: o e-mail detectado, ou digite se não for detectado;
 - o grupo: **Trabalho** ou **Pessoal**.
 
+**Limites de uso (janelas de 5h e semanal)**
+O painel mostra quanto de cada janela já foi usado e em quanto tempo ela renova.
+
+- **Codex**: automático. O Codex grava os limites nos próprios logs.
+- **Claude**: marque **Mostrar limites (5h e semana)** na conta. O Claude Code só entrega esses números para a [status line](https://code.claude.com/docs/en/statusline), então o PhoneDeck instala um pequeno script de status line que grava os limites e **repassa para a sua status line atual**: ela continua aparecendo igual. Um backup do `settings.json` fica em `settings.json.phonedeck-bak`, e desmarcar a opção (ou desinstalar o PhoneDeck) restaura a configuração original.
+- Os números do Claude atualizam enquanto houver uma sessão do Claude Code aberta; sem sessão, o painel mostra o último valor conhecido. Só existem em planos Pro, Max e Ultra.
+
 Usa mais de uma conta do Claude? Cada conta fica em uma pasta própria (por exemplo, `CLAUDE_CONFIG_DIR=~/.claude-trabalho`). Pastas que começam com `~/.claude-` são encontradas sozinhas. Para outras, use **Adicionar conta manualmente** e informe a pasta.
 
 **Apps**
@@ -243,6 +250,7 @@ phonedeck/
   metrics.py       métricas do sistema (psutil)
   launcher.py      apps configurados e inventário de apps instalados
   ai/              leitores de consumo (claude, codex) e descoberta de contas
+  statusline.py    status line do Claude Code que captura os limites de 5h e 7 dias
   platforms/       macos.py, windows.py, linux.py e catalog.py (apps sugeridos)
   web/             painel do celular (index.html, app.js, style.css) e configuração (setup.*)
 scripts/

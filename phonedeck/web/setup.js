@@ -87,6 +87,7 @@ function renderAI() {
           <input data-f="name" value="${esc(a.name)}" placeholder="Nome no painel">
           <small title="${esc(a.path)}">${esc(a.path)}</small>
           ${a.found ? "" : '<span class="warn">Pasta não encontrada</span>'}
+          ${a.limits_on === null || a.limits_on === undefined ? "" : `<label class="mini" title="Usa a status line do Claude Code para ler os limites; a sua status line atual continua aparecendo."><input type="checkbox" data-limits ${a.limits_on ? "checked" : ""}> Mostrar limites (5h e semana)</label>`}
         </div>
         <label>Conta
           <input data-f="account" value="${esc(a.account)}" placeholder="${esc(a.email || "voce@empresa.com")}">
@@ -110,7 +111,24 @@ const saveAI = debounce(async () => {
   } catch (e) { stateLabel("#ai-state", "err"); toast(e.message, true); }
 }, 500);
 
+$("#ai-list").addEventListener("change", async (ev) => {
+  if (!ev.target.matches("[data-limits]")) return;
+  const row = ev.target.closest(".ai-row");
+  const a = data.ai[+row.dataset.i];
+  const want = ev.target.checked;
+  ev.target.disabled = true;
+  try {
+    const r = await api("POST", "/api/ai/limits", { id: a.id, enabled: want });
+    a.limits_on = r.limits_on;
+    toast(want ? "Limites ativados: aparecem após a próxima resposta do Claude Code" : "Status line original restaurada");
+  } catch (e) {
+    ev.target.checked = !want;
+    toast(e.message, true);
+  } finally { ev.target.disabled = false; }
+});
+
 $("#ai-list").addEventListener("input", (ev) => {
+  if (ev.target.matches("[data-limits]")) return;
   const row = ev.target.closest(".ai-row");
   const f = ev.target.dataset.f;
   if (!row || !f) return;

@@ -50,6 +50,8 @@ label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color:
 .ai-row.off { opacity: .55; }
 .ai-row .meta { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .ai-row .meta small { font: 12px var(--mono); color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini { flex-direction: row; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; margin-top: 2px; }
+.mini input { width: auto; accent-color: var(--ok); }
 .type-tag { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .warn { color: var(--crit); font-size: 12px; }
 .switch { position: relative; width: 40px; height: 24px; flex: none; }

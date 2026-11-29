@@ -22,6 +22,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Redirect
 from fastapi.staticfiles import StaticFiles
 
 from . import ai as ai_mod
+from . import statusline
 from .config import GROUPS, get_token, load_config, save_config
 from .launcher import Inventory, Launcher, safe_id
 from .metrics import Metrics
@@ -205,6 +206,13 @@ def create_app() -> FastAPI:
         changed = True
     if changed:
         save_config(cfg)
+    for e in cfg["ai"]:  # se o PhoneDeck mudou de pasta, corrige o comando da status line
+        d = Path(os.path.expanduser(e["path"]))
+        if e["type"] == "claude" and statusline.is_enabled(d):
+            try:
+                statusline.enable(d)
+            except Exception as err:
+                print(f"[statusline] {d}: {err}")
 
     state: dict = {}
 
@@ -307,8 +315,12 @@ def create_app() -> FastAPI:
         ai_list = []
         for e in hub.cfg["ai"]:
             found = Path(os.path.expanduser(e["path"])).is_dir()
+            limits_on = None
+            if e["type"] == "claude" and found:
+                limits_on = statusline.is_enabled(Path(os.path.expanduser(e["path"])))
             ai_list.append({**e, "email": ai_mod.detect_email(e["type"], e["path"]) if found else None,
-                            "found": found, "type_label": ai_mod.LABELS.get(e["type"], e["type"])})
+                            "found": found, "type_label": ai_mod.LABELS.get(e["type"], e["type"]),
+                            "limits_on": limits_on})
         apps = await asyncio.to_thread(hub.launcher.public_list)
         for a in apps:
             a["args"] = " ".join(shlex.quote(x) for x in hub.launcher.apps[a["id"]].get("args") or [])
@@ -387,6 +399,27 @@ def create_app() -> FastAPI:
         })
         await hub.apply_config()
         return {"ok": True}
+
+    @app.post("/api/ai/limits")
+    async def api_ai_limits(request: Request):
+        """Liga/desliga a captura dos limites (5h / 7 dias) via status line numa conta Claude."""
+        if not can_write(request):
+            return forbidden()
+        hub = H()
+        b = await request.json()
+        e = next((x for x in hub.cfg["ai"] if x["id"] == b.get("id")), None)
+        if e is None or e["type"] != "claude":
+            return JSONResponse({"error": "Disponível só para contas do Claude."}, status_code=400)
+        d = Path(os.path.expanduser(e["path"]))
+        try:
+            if b.get("enabled"):
+                await asyncio.to_thread(statusline.enable, d)
+            else:
+                await asyncio.to_thread(statusline.disable, d)
+        except Exception as err:
+            return JSONResponse({"error": str(err)}, status_code=400)
+        hub.ai_wakeup.set()
+        return {"ok": True, "limits_on": statusline.is_enabled(d)}
 
     @app.delete("/api/ai")
     async def api_ai_delete(request: Request):

@@ -38,6 +38,14 @@ const fmtDur = (s) => {
   if (h) return `${h}h ${m}min`;
   return `${m}min`;
 };
+/* Tempo curto até renovar: "2h10", "45min", "3d4h" */
+const fmtShort = (s) => {
+  s = Math.max(0, Math.round(s));
+  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+  if (d) return `${d}d${h ? h + "h" : ""}`;
+  if (h) return `${h}h${String(m).padStart(2, "0")}`;
+  return `${m}min`;
+};
 const fmtAgo = (ts) => (ts ? fmtDur(Date.now() / 1000 - ts) + " atrás" : "nunca");
 const DAYS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
@@ -248,8 +256,8 @@ function renderAI(list) {
   // O servidor já manda ordenado por conta (ordem do [accounts] no config.toml).
   const groups = [];
   list.forEach((p) => {
-    const g = groups.length && groups[groups.length - 1].name === p.account ? groups[groups.length - 1] : null;
-    if (g) g.items.push(p); else groups.push({ name: p.account, items: [p] });
+    const g = groups.length && groups[groups.length - 1].name === p.group ? groups[groups.length - 1] : null;
+    if (g) g.items.push(p); else groups.push({ name: p.group, items: [p] });
   });
   row.innerHTML = groups.map((g) =>
     `<section class="ai-group" style="flex:${g.items.length} 1 0">
@@ -266,12 +274,17 @@ function aiCard(p) {
       const dow = DAYS[(todayIdx - (6 - i) + 7) % 7];
       return `<div class="col ${i === 6 ? "today" : ""}"><i style="height:${(v / max) * 100}%"></i><span>${i === 6 ? "hoje" : dow}</span></div>`;
     }).join("");
-    const limits = (p.limits || []).map((l) => {
-      const left = l.resets_at ? l.resets_at - Date.now() / 1000 : null;
-      if (left != null && left < 0) return "";
-      return `<div class="limit"><span>${l.label}</span><div class="bar"><i style="width:${Math.min(l.percent, 100)}%;${l.percent >= 80 ? "background:var(--crit)" : ""}"></i></div><b>${Math.round(l.percent)}%</b></div>`;
+    const now = Date.now() / 1000;
+    const limits = (p.limits || []).filter((l) => !l.resets_at || l.resets_at > now).map((l) => {
+      const pct = Math.min(Math.max(l.percent, 0), 100);
+      const color = l.percent >= 90 ? "var(--crit)" : l.percent >= 70 ? "var(--warn)" : "";
+      return `<div class="limit"><span>${l.label}</span><div class="bar"><i style="width:${pct}%;${color ? "background:" + color : ""}"></i></div>` +
+        `<b>${Math.round(l.percent)}%</b><em>${l.resets_at ? fmtShort(l.resets_at - now) : ""}</em></div>`;
     }).join("");
-    const resets = (p.limits || []).filter((l) => l.resets_at && l.resets_at > Date.now() / 1000);
+    const stale = p.limits_ts && now - p.limits_ts > 15 * 60 ? `limites de ${fmtAgo(p.limits_ts)}` : "";
+    const hint = p.type === "claude" && !limits
+      ? (p.limits_enabled ? "limites após a próxima resposta" : "limites desativados")
+      : "";
     const model = p.models.length ? p.models[0][0].replace(/^claude-/, "") : "—";
     let status = `<span class="badge">${p.last_ts ? fmtAgo(p.last_ts) : "sem uso"}</span>`;
     if (p.active) status = `<span class="badge live">ativo${p.sessions_active > 1 ? " · " + p.sessions_active : ""}</span>`;
@@ -286,7 +299,7 @@ function aiCard(p) {
       </dl>
       ${limits ? `<div class="limits">${limits}</div>` : ""}
       <div class="ai-chart">${bars}</div>
-      <div class="ai-foot">${p.error ? esc(p.error) : `Modelo: ${esc(model)}` + (resets.length ? ` · reset 5h em ${fmtDur(resets[0].resets_at - Date.now() / 1000)}` : "")}</div>
+      <div class="ai-foot">${p.error ? esc(p.error) : [`Modelo: ${esc(model)}`, stale, hint].filter(Boolean).join(" · ")}</div>
     </article>`;
   }
 }
